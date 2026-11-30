@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MAX_CHAT_MESSAGE_LENGTH } from "@/lib/ai/config";
 
 const useChatMock = vi.fn();
 
@@ -63,6 +64,70 @@ describe("ChatInterface — pending, streaming, error", () => {
       screen.getByRole("textbox", { name: /message/i }),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^send$/i })).toBeDisabled();
+  });
+
+  it("rejects whitespace-only chat input without submitting", async () => {
+    const handleSubmit = vi.fn();
+    useChatMock.mockReturnValue(mockChat({ input: "   ", handleSubmit }));
+
+    render(<ChatInterface />);
+
+    fireEvent.submit(
+      screen.getByRole("textbox", { name: /message/i }).closest("form")!,
+    );
+
+    expect(handleSubmit).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      /enter a message before sending/i,
+    );
+  });
+
+  it("allows input at the maximum length and exposes the limit", () => {
+    const input = "x".repeat(MAX_CHAT_MESSAGE_LENGTH);
+    useChatMock.mockReturnValue(mockChat({ input }));
+
+    render(<ChatInterface />);
+
+    const composer = screen.getByRole("textbox", { name: /message/i });
+    expect(composer).toHaveAttribute(
+      "maxlength",
+      String(MAX_CHAT_MESSAGE_LENGTH),
+    );
+    expect(screen.getByText(/2,000 \/ 2,000/i)).toBeInTheDocument();
+  });
+
+  it("rejects input above the maximum length", async () => {
+    const user = userEvent.setup();
+    const handleSubmit = vi.fn();
+    useChatMock.mockReturnValue(
+      mockChat({
+        input: "x".repeat(MAX_CHAT_MESSAGE_LENGTH + 1),
+        handleSubmit,
+      }),
+    );
+
+    render(<ChatInterface />);
+
+    await user.click(screen.getByRole("button", { name: /^send$/i }));
+
+    expect(handleSubmit).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole("alert"),
+    ).toHaveTextContent(/2,000 characters or fewer/i);
+  });
+
+  it("preserves valid chat submission behaviour", async () => {
+    const user = userEvent.setup();
+    const handleSubmit = vi.fn();
+    useChatMock.mockReturnValue(
+      mockChat({ input: "What did you build in FocusBoard?", handleSubmit }),
+    );
+
+    render(<ChatInterface />);
+
+    await user.click(screen.getByRole("button", { name: /^send$/i }));
+
+    expect(handleSubmit).toHaveBeenCalled();
   });
 
   it("shows pending skeleton while waiting for the first assistant token", async () => {

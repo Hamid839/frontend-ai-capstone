@@ -9,6 +9,7 @@ import {
 import { ChatEmptyState } from "@/components/chat/ChatEmptyState";
 import { ChatSkeleton } from "@/components/chat/ChatSkeleton";
 import { ChatErrorBanner } from "@/components/chat/ChatErrorBanner";
+import { MAX_CHAT_MESSAGE_LENGTH } from "@/lib/ai/config";
 
 type PortfolioSearchResult = {
   query: string;
@@ -116,6 +117,7 @@ export function ChatInterface() {
   const [pinToBottom, setPinToBottom] = useState(true);
   const [showJump, setShowJump] = useState(false);
   const [retrying, setRetrying] = useState(false);
+  const [inputError, setInputError] = useState("");
   const [assistantAnnouncement, setAssistantAnnouncement] = useState("");
   const previousIsLoading = useRef(false);
 
@@ -163,7 +165,20 @@ export function ChatInterface() {
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!input.trim() || isLoading) return;
+    if (isLoading) return;
+    if (!input.trim()) {
+      setInputError("Enter a message before sending.");
+      inputRef.current?.focus();
+      return;
+    }
+    if (input.length > MAX_CHAT_MESSAGE_LENGTH) {
+      setInputError(
+        `Message is too long. Use ${MAX_CHAT_MESSAGE_LENGTH.toLocaleString()} characters or fewer.`,
+      );
+      inputRef.current?.focus();
+      return;
+    }
+    setInputError("");
     setPinToBottom(true);
     handleSubmit(event);
   }
@@ -369,13 +384,19 @@ export function ChatInterface() {
           ref={inputRef}
           id="chat-input"
           value={input}
-          onChange={(event) => setInput(event.target.value)}
+          maxLength={MAX_CHAT_MESSAGE_LENGTH}
+          aria-describedby="chat-input-help chat-input-error"
+          aria-invalid={Boolean(inputError)}
+          onChange={(event) => {
+            setInput(event.target.value);
+            if (inputError) setInputError("");
+          }}
           rows={1}
           placeholder="Ask about projects, stack, or experience…"
           onKeyDown={(event) => {
             if (event.key === "Enter" && !event.shiftKey) {
               event.preventDefault();
-              if (input.trim() && !isLoading) {
+              if (!isLoading) {
                 setPinToBottom(true);
                 event.currentTarget.form?.requestSubmit();
               }
@@ -402,6 +423,23 @@ export function ChatInterface() {
           </button>
         )}
       </form>
+      <div className="border-t border-slate-800 px-3 pb-3 sm:px-4">
+        <p
+          id="chat-input-help"
+          className="mt-2 text-right text-xs text-slate-400"
+        >
+          {input.length.toLocaleString()} / {MAX_CHAT_MESSAGE_LENGTH.toLocaleString()}
+        </p>
+        {inputError ? (
+          <p
+            id="chat-input-error"
+            role="alert"
+            className="mt-1 text-sm text-rose-300"
+          >
+            {inputError}
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 }

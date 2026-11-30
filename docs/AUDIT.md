@@ -1,137 +1,151 @@
-# FE-10 Accessibility and Performance Audit
+# Portfolio Hardening Audit - Hamid Shoukat
 
 **Audit date:** 2026-12-01
-
 **Branch:** `feat/fe-aa2-3d-experience`
+**Project:** Hamid Shoukat portfolio
+**Repository:** https://github.com/Hamid839/frontend-ai-capstone
+**Deployed URL:** https://hamid-shoukat.vercel.app/
 
-**Deployed preview URL:** Pending - no deployment or public audit was performed for this implementation.
+## 1. Project and deployed URL
 
-## Scope
+- Repository: https://github.com/Hamid839/frontend-ai-capstone
+- Production portfolio: https://hamid-shoukat.vercel.app/
+- Stack: Next.js App Router, React, TypeScript and Tailwind CSS
 
-Public routes inspected:
+## 2. Test environment and date
 
-- `/`
-- `/work`
-- `/about`
-- `/contact`
-- `/notes`
-- `/chat`
-- `/playground`
-- `/playground/buttons`
-- `/experience`
-- `/health`
+| Item | Result |
+|---|---|
+| Audit date | 2026-12-01 |
+| Operating system | Windows |
+| Local repository | `E:\frontend-ai-capstone` |
+| Branch | `feat/fe-aa2-3d-experience` |
+| Browser evidence | PENDING - no human browser testing was supplied |
+| Lighthouse | PENDING - no reports or screenshots were supplied |
+| WAVE | PENDING - no scan reports or screenshots were supplied |
 
-Supporting files inspected include the shared layout, Header, Footer, chat components and API route, 3D implementation, tests and CI configuration.
+## 3. Manual break-testing checklist
 
-## Browser and emulation details
+| Check | Status |
+|---|---|
+| Empty chat submission | PENDING |
+| Whitespace-only chat submission | PENDING |
+| Chat input at 2,000 characters | PENDING |
+| Chat input above 2,000 characters | PENDING |
+| Rapid double chat submission | PENDING |
+| Chat network failure | PENDING |
+| Chat retry and stop behaviour | PENDING |
+| Internal navigation | PENDING |
+| External project and repository links | PENDING |
+| Mobile layout at narrow widths | PENDING |
+| Tablet layout | PENDING |
+| Desktop layout | PENDING |
+| Keyboard-only navigation | PENDING |
+| Screen-reader live announcements | PENDING |
+| Cross-browser testing | PENDING |
 
-The repository and code were inspected locally. Automated Lighthouse and WAVE browser results were not supplied and were not invented.
+## 4. Confirmed findings
 
-Pending manual evidence:
+- Global metadata lacked `metadataBase`, Open Graph metadata, Twitter/X card metadata and a canonical URL.
+- There was no App Router not-found page.
+- There was no `robots.ts` or `sitemap.ts`.
+- Chat input lacked a shared client/server character limit and clear accessible validation feedback.
+- The chat project-card external link used `noreferrer` rather than the portfolio standard `noopener noreferrer`.
+- No actual social preview image existed in `public/`.
 
-- Lighthouse mobile browser and emulation details
-- Lighthouse desktop browser and emulation details
-- WAVE browser/extension version
-- Physical or emulated device details
-- Deployed URL and deployment timestamp
+## 5. Fix-now findings and resolution
 
-## Baseline Lighthouse scores
+| Finding | Resolution | Status |
+|---|---|---|
+| Incomplete SEO metadata | Updated root metadata with title, description, metadata base, canonical, Open Graph, Twitter/X and robots settings | Implemented |
+| Missing robots configuration | Added App Router `robots.ts` | Implemented |
+| Missing sitemap | Added App Router `sitemap.ts` with public routes | Implemented |
+| Missing branded 404 experience | Added App Router `not-found.tsx` with homepage and useful internal links | Implemented |
+| Chat input had no shared maximum | Added `MAX_CHAT_MESSAGE_LENGTH = 2,000` and enforced it in client and API | Implemented |
+| Chat API accepted oversized or whitespace-only text | Added independent whitespace and 2,000-character API validation | Implemented |
+| Chat provided limited validation feedback | Added character count and accessible inline validation feedback | Implemented |
+| External project-card safety attributes were inconsistent | Updated to `rel="noopener noreferrer"` | Implemented |
 
-Pending. No baseline Lighthouse JSON, screenshots or reports were supplied.
+### Files changed
 
-## Baseline WAVE findings
+- `src/app/layout.tsx`
+- `src/app/api/chat/route.ts`
+- `src/lib/ai/config.ts`
+- `src/components/chat/ChatInterface.tsx`
+- `src/components/chat/PortfolioProjectCard.tsx`
+- `src/app/robots.ts`
+- `src/app/sitemap.ts`
+- `src/app/not-found.tsx`
+- `src/components/chat/__tests__/ChatInterface.test.tsx`
+- `src/app/api/chat/route.test.ts`
+- `docs/AUDIT.md`
 
-Pending. No baseline WAVE report or screenshots were supplied.
+The unexpected root `AUDIT.md` was moved into this document and removed from the repository root.
 
-## Confirmed code findings and changes
+## 6. Known limitations and impact
 
-### AI chat
+- **Social preview image:** PENDING. A real 1200 x 630 image must be supplied at `public/og-image.jpg` or `public/og-image.png`; no image is currently configured or invented.
+- **Live network chat:** Automated tests validate structure and invalid inputs but do not prove the real Google Gemini provider works.
+- **External booking URL:** Availability depends on `NEXT_PUBLIC_BOOKING_URL`.
+- **Cross-browser behaviour:** PENDING until actual browser testing is performed.
+- **Lighthouse and WAVE:** PENDING until real reports are generated.
+- **Peer/hardening review:** PENDING until an actual person reviews the implemented work.
 
-The chat message list no longer contains the primary streaming live region. A stable separate `role="status"` region now announces:
+## 7. SEO and metadata changes
 
-- Assistant is responding.
-- Assistant response complete.
-- Assistant response failed.
+Implemented in `src/app/layout.tsx`:
 
-Streaming tokens are not individually announced. The pending skeleton remains a separate status for first-token loading.
+- `metadataBase`: `https://hamid-shoukat.vercel.app`
+- Title: `Hamid Shoukat | Frontend Developer`
+- Description: the exact portfolio description supplied for this task
+- Canonical: `/`
+- Open Graph title, description, URL and site name
+- Twitter/X `summary_large_image` card metadata
+- Index/follow robots metadata
+- Existing favicon configuration remains `/favicon.svg`
 
-The Stop control is renamed “Stop generating” and remains keyboard reachable while generation is active. Existing stop functionality is preserved.
+No social image was referenced because no real asset exists.
 
-Unit tests cover start/completion announcements, Stop accessibility and keyboard activation.
+## 8. Performance-check results
 
-### 3D experience
+- Lighthouse mobile: PENDING
+- Lighthouse desktop: PENDING
+- Core Web Vitals: PENDING
+- Before/after screenshots: PENDING
+- Build bundle measurements: PENDING
 
-- The WebGL canvas has an accessible text label.
-- HTML controls outside the canvas provide keyboard alternatives for left/right scene rotation.
-- The static fallback now separates image semantics from status semantics.
-- The fallback has a meaningful `role="img"` preview and a separate `role="status"` message.
-- IntersectionObserver absence now loads immediately after WebGL and low-power checks, rather than leaving the loading state stuck.
-- Existing dynamic loading, fixed fallback height, reduced-motion support and low-power/data-saving checks are preserved.
+No performance score or improvement is claimed.
 
-### Contrast
+## 9. Search/discoverability results
 
-Actual contrast calculations were used to identify `text-slate-500` combinations below the 4.5:1 threshold for normal text on the dark surfaces used by the portfolio.
+- `robots.ts` added and allows public pages while disallowing `/api/`.
+- `sitemap.ts` added with actual public routes only.
+- API routes are excluded.
+- Search ranking, indexing and social preview appearance remain PENDING because no deployed verification was performed.
 
-Changed uses include:
+## 10. Hardening review feedback
 
-- Contact section labels
-- Chat footer text
-- Health status definition labels
-- Playground buttons hint text
-- Chat placeholder text
+- Peer review: PENDING
+- Hardening review: PENDING
+- Reviewer feedback: PENDING
+- No reviewer feedback has been fabricated.
 
-`text-slate-400` is used instead where normal text could be read on slate 900/950 surfaces.
-
-### Internal navigation
-
-The `/experience` project link on `/work` now uses normal same-tab navigation. External repository and social links retain `target="_blank"` and `rel="noopener noreferrer"`, with new-tab screen-reader wording where appropriate.
-
-## Remaining potential issues
-
-- Lighthouse mobile and desktop scores remain unmeasured.
-- WAVE findings remain unmeasured.
-- Actual Core Web Vitals remain unavailable.
-- Keyboard-only testing on the deployed site remains pending.
-- Canvas pointer controls have a keyboard alternative, but real screen-reader users should verify whether the live scene description is sufficiently meaningful.
-- Real-device touch, WebGL, low-power and Save-Data behavior remain pending.
-
-## Automated validation
+## 11. Automated validation
 
 - `npx tsc --noEmit`: Passed.
-- `npm run test:run`: Passed — 7 test files and 26 tests.
+- `npm run test:run`: Passed. Vitest reported 8 test files and 33 tests passing.
+- `npm run build`: Passed. The Next.js production build compiled and generated 16 static pages successfully.
 - `npm run lint`: Passed with no ESLint warnings or errors.
-- `npm run build`: Passed.
-- `npm run test:e2e`: Passed — 4 Chromium tests.
+- `git diff --check`: Passed.
 
-## After Lighthouse and WAVE scores
+Vitest emitted a non-failing Vite configuration warning about native config loading and did not emit test failures.
 
-Pending. Do not record or interpret any score until the deployed-site JSON and report screenshots are available.
+## 12. Remaining work
 
-## After WAVE findings
-
-Pending. Record exact WAVE errors and alerts only after running WAVE on the deployed preview.
-
-## Keyboard re-test
-
-Automated component tests cover keyboard activation for chat Stop and 3D rotation controls.
-
-Pending deployed-site manual tests:
-
-- Tab through the Header, main content and Footer.
-- Submit and stop a chat request using only the keyboard.
-- Verify stable screen-reader announcements at response start and completion.
-- Complete the modal, tabs and disclosure keyboard flows.
-- Tab through experience accent, rotation, wireframe and reset controls.
-- Verify visible focus in mobile and desktop layouts.
-
-## Evidence folder
-
-Place real reports and screenshots in `docs/fe-10-evidence/`:
-
-- Lighthouse mobile before/after JSON and screenshots
-- Lighthouse desktop before/after JSON and screenshots
-- WAVE reports and screenshots
-- Keyboard test notes
-- Core Web Vitals screenshots or field measurements
-
-No Lighthouse, WAVE or Core Web Vital evidence has been invented.
+1. Supply a real 1200 x 630 social preview image if social cards are required.
+2. Deploy and verify metadata, canonical URL, robots and sitemap.
+3. Run manual chat break tests for network failure, retry, stop and rapid submission.
+4. Run mobile, tablet, desktop and cross-browser layout checks.
+5. Run Lighthouse and record actual reports.
+6. Run WAVE and record actual findings.
+7. Obtain real peer/hardening review feedback.

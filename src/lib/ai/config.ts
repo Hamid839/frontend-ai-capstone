@@ -7,6 +7,8 @@ export const DEFAULT_CHAT_MODEL =
 
 export const CHAT_TEMPERATURE = 0.4;
 
+export const MAX_CHAT_MESSAGE_LENGTH = 2_000;
+
 export const CHAT_SYSTEM_PROMPT = `
 You are a helpful portfolio assistant for Hamid Shoukat, a frontend-focused
 developer (React, TypeScript, Next.js) based in Lahore, Pakistan.

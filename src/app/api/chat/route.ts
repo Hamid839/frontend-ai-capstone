@@ -5,6 +5,7 @@ import {
   CHAT_SYSTEM_PROMPT,
   CHAT_TEMPERATURE,
   DEFAULT_CHAT_MODEL,
+  MAX_CHAT_MESSAGE_LENGTH,
 } from "@/lib/ai/config";
 import { searchPortfolioProjects } from "@/lib/ai/tools/search-portfolio-projects";
 
@@ -99,6 +100,19 @@ export async function POST(req: Request) {
     return jsonError(
       "Messages must contain user or assistant text.",
       400
+    );
+  }
+
+  if (
+    messages.some(
+      (message) =>
+        message !== null &&
+        message.content.length > MAX_CHAT_MESSAGE_LENGTH,
+    )
+  ) {
+    return jsonError(
+      `Each message must be ${MAX_CHAT_MESSAGE_LENGTH.toLocaleString()} characters or fewer.`,
+      413,
     );
   }
 
