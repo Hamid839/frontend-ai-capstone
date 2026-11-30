@@ -21,6 +21,9 @@ export const metadata: Metadata = {
   },
   description:
     "Hamid Shoukat is a frontend-focused developer in Lahore, Pakistan, building responsive React interfaces connected to real APIs.",
+  icons: {
+    icon: "/favicon.svg",
+  },
 };
 
 export default function RootLayout({

@@ -29,7 +29,7 @@ export function ChatEmptyState({ onPick, disabled }: Props) {
               type="button"
               disabled={disabled}
               onClick={() => onPick(example)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950/80 px-3 py-2.5 text-left text-sm text-slate-200 transition hover:border-indigo-600 hover:bg-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-11 w-full rounded-lg border border-slate-700 bg-slate-950/80 px-3 py-2.5 text-left text-sm text-slate-200 transition hover:border-indigo-600 hover:bg-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {example}
             </button>

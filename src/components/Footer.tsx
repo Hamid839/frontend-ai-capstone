@@ -7,15 +7,15 @@ export function Footer() {
         <p className="text-sm text-slate-400">
           © {new Date().getFullYear()} Hamid Shoukat · Frontend AI Capstone
         </p>
-        <nav className="flex flex-wrap gap-x-4 gap-y-2 text-sm" aria-label="Footer">
-          <Link href="/contact" className="text-slate-400 transition hover:text-white">
+        <nav className="flex flex-wrap gap-x-2 gap-y-1 text-sm" aria-label="Footer">
+          <Link href="/contact" className="inline-flex min-h-11 items-center rounded-md px-2 text-slate-400 transition hover:text-white">
             Contact
           </Link>
           <a
             href="https://github.com/Hamid839"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-slate-400 transition hover:text-white"
+            className="inline-flex min-h-11 items-center rounded-md px-2 text-slate-400 transition hover:text-white"
           >
             GitHub
             <span className="sr-only"> (opens in a new tab)</span>
@@ -24,12 +24,12 @@ export function Footer() {
             href="https://www.linkedin.com/in/hamid-shoukat-b18406282/"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-slate-400 transition hover:text-white"
+            className="inline-flex min-h-11 items-center rounded-md px-2 text-slate-400 transition hover:text-white"
           >
             LinkedIn
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
-          <Link href="/health" className="text-xs text-slate-500 transition hover:text-slate-300">
+          <Link href="/health" className="inline-flex min-h-11 items-center rounded-md px-2 text-sm text-slate-400 transition hover:text-slate-300">
             Health
           </Link>
         </nav>

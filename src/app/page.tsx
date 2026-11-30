@@ -35,13 +35,13 @@ export default function HomePage() {
         <div className="mt-10 flex flex-wrap gap-4">
           <Link
             href="/work"
-            className="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-500"
+            className="inline-flex min-h-11 items-center rounded-lg bg-brand-600 px-5 text-sm font-medium text-white transition hover:bg-brand-500"
           >
             Explore my work
           </Link>
           <Link
             href="/contact"
-            className="rounded-lg border border-slate-700 px-5 py-2.5 text-sm font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-900"
+            className="inline-flex min-h-11 items-center rounded-lg border border-slate-700 px-5 text-sm font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-900"
           >
             Get in touch
           </Link>
@@ -81,7 +81,7 @@ export default function HomePage() {
         </div>
         <Link
           href="/notes"
-          className="w-fit rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-900"
+          className="inline-flex min-h-11 w-fit items-center rounded-lg border border-slate-700 px-4 text-sm font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-900"
         >
           Visit notes
         </Link>

@@ -111,13 +111,13 @@ export default function WorkPage() {
       <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
         <Link
           href="/contact"
-          className="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-500"
+          className="inline-flex min-h-11 items-center rounded-lg bg-brand-600 px-5 text-sm font-medium text-white transition hover:bg-brand-500"
         >
           Discuss my work
         </Link>
         <Link
           href="/notes"
-          className="text-sm font-medium text-brand-300 underline decoration-brand-300/50 underline-offset-4 hover:text-brand-200"
+          className="inline-flex min-h-11 items-center text-sm font-medium text-brand-300 underline decoration-brand-300/50 underline-offset-4 hover:text-brand-200"
         >
           Notes &amp; learning
         </Link>

@@ -90,8 +90,8 @@ export function Tabs({
               onClick={() => select(item.id)}
               className={
                 isSelected
-                  ? "rounded-t-md border-b-2 border-indigo-400 px-4 py-2 text-sm font-medium text-white"
-                  : "rounded-t-md border-b-2 border-transparent px-4 py-2 text-sm text-slate-400 hover:text-slate-200"
+                  ? "inline-flex min-h-11 items-center rounded-t-md border-b-2 border-indigo-400 px-4 text-sm font-medium text-white"
+                  : "inline-flex min-h-11 items-center rounded-t-md border-b-2 border-transparent px-4 text-sm text-slate-400 hover:text-slate-200"
               }
             >
               {item.label}

@@ -136,7 +136,9 @@ export function ChatInterface() {
 
   useEffect(() => {
     if (!pinToBottom) return;
-    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    if (typeof bottomRef.current?.scrollIntoView === "function") {
+      bottomRef.current.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
   }, [messages, isLoading, error, pinToBottom]);
 
   // Clear local retry lock when the request settles
@@ -330,9 +332,11 @@ export function ChatInterface() {
             type="button"
             onClick={() => {
               setPinToBottom(true);
-              bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+              if (typeof bottomRef.current?.scrollIntoView === "function") {
+                bottomRef.current.scrollIntoView({ behavior: "smooth" });
+              }
             }}
-            className="rounded-full bg-slate-800 px-3 py-1 text-xs text-slate-200 hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
+            className="inline-flex min-h-11 items-center rounded-full bg-slate-800 px-4 text-sm text-slate-200 hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
           >
             Jump to latest
           </button>
