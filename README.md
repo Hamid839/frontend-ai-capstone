@@ -42,6 +42,7 @@ development and a setup hint is shown during development.
 | `/notes` | Notes and learning section for future posts |
 | `/chat` | AI chat about portfolio projects |
 | `/playground` | Accessible interactive component examples |
+| `/experience` | Interactive procedural 3D developer workspace |
 | `/health` | Server-rendered health check |
 
 The chat endpoint is `/api/chat`. Its model credentials are read server-side;
@@ -66,6 +67,45 @@ link to `/Hamid-Shoukat-CV.pdf`. Do not add an unverified or placeholder CV.
   until the file exists.
 - Shared navigation and footer links are in `src/components/Header.tsx` and
   `src/components/Footer.tsx`.
+- The FE-AA2 3D experience is documented in `docs/FE-AA2-3D-EXPERIENCE.md`.
+
+## FE-AA2 3D experience
+
+The `/experience` route presents an interactive procedural developer workspace
+built with React Three Fiber and Three.js. It includes a desk platform, monitor,
+keyboard, small workspace objects and floating geometric elements.
+
+### Technologies
+
+- Next.js App Router
+- React 19
+- React Three Fiber
+- Three.js
+- Tailwind CSS
+
+### Interactions
+
+- Drag or swipe the scene to rotate the camera.
+- Choose Indigo, Emerald or Amber to change the 3D accent colour.
+- Switch between solid and wireframe rendering.
+- Reset the camera with the Reset view control.
+- Open the Work page again from the route-level portfolio link.
+
+### Loading and fallback behavior
+
+The 3D component is dynamically imported with SSR disabled and is initialized
+only after its container approaches the viewport through an
+`IntersectionObserver`. A static workspace preview is shown while loading and
+for low-power, data-saving or WebGL-unavailable contexts.
+
+No external 3D model or texture is used. One honest performance note is that
+React Three Fiber and Three.js still add a WebGL-specific chunk that is larger
+than ordinary page JavaScript; this route delays that chunk until it is needed
+instead of loading it on the initial homepage bundle.
+
+With more time, I would add a measured WebGL device fallback matrix, collect
+real bundle-size and frame-time measurements across target devices, and add
+automated browser coverage for interaction and loading states.
 
 ## Quality checks
 

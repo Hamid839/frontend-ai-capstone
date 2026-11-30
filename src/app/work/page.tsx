@@ -40,6 +40,17 @@ const projects = [
     projectHref: "https://github.com/Hamid839/frontend-ai-capstone",
     projectLabel: "View the capstone repository",
   },
+  {
+    id: "3d-workspace",
+    title: "Interactive 3D Developer Workspace",
+    stack: "React Three Fiber · Three.js · Next.js",
+    summary:
+      "A lightweight procedural 3D workspace with accessible HTML controls for accents, display mode and camera reset.",
+    caseStudy:
+      "This FE-AA2 experience demonstrates responsive WebGL integration using simple geometry, staged lighting and procedural materials. It lazy-loads as it enters the viewport, pauses when appropriate, and provides a static fallback for loading, low-power and unsupported contexts.",
+    projectHref: "/experience",
+    projectLabel: "Open the 3D developer workspace",
+  },
 ];
 
 export default function WorkPage() {
