@@ -61,7 +61,7 @@ export function PortfolioProjectCard({
       <a
         href={project.href}
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
         aria-label={`View project details for ${project.name}`}
         className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-indigo-300 underline decoration-indigo-500/60 underline-offset-4 hover:text-indigo-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-400"
       >

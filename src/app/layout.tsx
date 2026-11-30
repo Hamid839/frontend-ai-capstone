@@ -15,12 +15,42 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://hamid-shoukat.vercel.app"),
   title: {
     default: "Hamid Shoukat | Frontend Developer",
     template: "%s · Hamid Shoukat",
   },
   description:
-    "Hamid Shoukat is a frontend-focused developer in Lahore, Pakistan, building responsive React interfaces connected to real APIs.",
+    "Frontend developer and Virtual University student building responsive web applications with React, Next.js, TypeScript and modern web technologies. Explore my projects and development work.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: "https://hamid-shoukat.vercel.app/",
+    siteName: "Hamid Shoukat Portfolio",
+    title: "Hamid Shoukat — Frontend Developer Portfolio",
+    description:
+      "Explore my frontend projects, real-world development experience and AI-assisted web applications.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Hamid Shoukat — Frontend Developer Portfolio",
+    description:
+      "Explore my frontend projects, real-world development experience and AI-assisted web applications.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   icons: {
     icon: "/favicon.svg",
   },
