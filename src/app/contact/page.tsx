@@ -6,8 +6,28 @@ export const metadata: Metadata = {
   title: "Contact",
 };
 
+function getSafeBookingUrl(value: string | undefined) {
+  if (!value) return null;
+
+  try {
+    const url = new URL(value);
+    if (
+      (url.protocol === "https:" || url.protocol === "http:") &&
+      !url.username &&
+      !url.password
+    ) {
+      return url.href;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export default function ContactPage() {
-  const bookingUrl = process.env.NEXT_PUBLIC_BOOKING_URL?.trim();
+  const bookingUrl = getSafeBookingUrl(
+    process.env.NEXT_PUBLIC_BOOKING_URL?.trim(),
+  );
   const showBookingPlaceholder =
     process.env.NODE_ENV === "development" && !bookingUrl;
   const hasCv = existsSync(

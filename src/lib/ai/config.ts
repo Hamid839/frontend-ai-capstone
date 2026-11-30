@@ -7,7 +7,11 @@ export const DEFAULT_CHAT_MODEL =
 
 export const CHAT_TEMPERATURE = 0.4;
 
+export const MAX_CHAT_REQUEST_BYTES = 64 * 1024;
+export const MAX_CHAT_MESSAGES = 20;
 export const MAX_CHAT_MESSAGE_LENGTH = 2_000;
+export const MAX_CHAT_TOTAL_CHARACTERS = 10_000;
+export const MAX_CHAT_OUTPUT_TOKENS = 512;
 
 export const CHAT_SYSTEM_PROMPT = `
 You are a helpful portfolio assistant for Hamid Shoukat, a frontend-focused
