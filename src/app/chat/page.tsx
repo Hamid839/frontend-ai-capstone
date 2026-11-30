@@ -26,7 +26,7 @@ export default function ChatPage() {
 
       <ChatInterface />
 
-      <p className="mt-4 text-xs text-slate-500">
+      <p className="mt-4 text-xs text-slate-400">
         API keys stay on the server. This assistant answers portfolio questions
         only — not general web search.
       </p>

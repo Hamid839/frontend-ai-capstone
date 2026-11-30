@@ -43,6 +43,13 @@ function isLowPowerContext(): boolean {
   return Boolean(saveData || memory !== undefined && memory <= 4 || navigator.hardwareConcurrency !== undefined && navigator.hardwareConcurrency <= 4);
 }
 
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
 class SceneErrorBoundary extends Component<
   { children: ReactNode },
   { failed: boolean }
@@ -72,6 +79,8 @@ export function ExperienceLoader() {
   const [accent, setAccent] = useState<Accent>("indigo");
   const [wireframe, setWireframe] = useState(false);
   const [resetSignal, setResetSignal] = useState(0);
+  const [rotationSignal, setRotationSignal] = useState(0);
+  const [rotationDirection, setRotationDirection] = useState<-1 | 1>(1);
   const [fallbackReason, setFallbackReason] = useState<
     "loading" | "low-power" | "unavailable"
   >("loading");
@@ -83,6 +92,12 @@ export function ExperienceLoader() {
     }
     if (isLowPowerContext()) {
       setFallbackReason("low-power");
+      return;
+    }
+
+    if (typeof IntersectionObserver === "undefined") {
+      setShouldLoad(true);
+      setInView(true);
       return;
     }
 
@@ -118,10 +133,9 @@ export function ExperienceLoader() {
                 accent={accent}
                 wireframe={wireframe}
                 resetSignal={resetSignal}
-                reducedMotion={
-                  typeof window !== "undefined" &&
-                  window.matchMedia("(prefers-reduced-motion: reduce)").matches
-                }
+                rotationSignal={rotationSignal}
+                rotationDirection={rotationDirection}
+                reducedMotion={prefersReducedMotion()}
               />
             </SceneErrorBoundary>
           ) : (
@@ -137,6 +151,14 @@ export function ExperienceLoader() {
         onAccentChange={setAccent}
         onWireframeChange={setWireframe}
         onReset={() => setResetSignal((value) => value + 1)}
+        onRotateLeft={() => {
+          setRotationDirection(-1);
+          setRotationSignal((value) => value + 1);
+        }}
+        onRotateRight={() => {
+          setRotationDirection(1);
+          setRotationSignal((value) => value + 1);
+        }}
       />
     </section>
   );

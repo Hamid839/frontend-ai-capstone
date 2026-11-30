@@ -17,6 +17,8 @@ describe("ExperienceControls", () => {
         onAccentChange={onAccentChange}
         onWireframeChange={onWireframeChange}
         onReset={onReset}
+        onRotateLeft={vi.fn()}
+        onRotateRight={vi.fn()}
       />,
     );
 
@@ -42,6 +44,8 @@ describe("ExperienceControls", () => {
         onAccentChange={vi.fn()}
         onWireframeChange={vi.fn()}
         onReset={vi.fn()}
+        onRotateLeft={vi.fn()}
+        onRotateRight={vi.fn()}
       />,
     );
 
@@ -51,5 +55,37 @@ describe("ExperienceControls", () => {
     expect(
       screen.getByRole("button", { name: "Use solid mode" }),
     ).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("supports keyboard activation for scene rotation", async () => {
+    const user = userEvent.setup();
+    const onRotateLeft = vi.fn();
+    const onRotateRight = vi.fn();
+
+    render(
+      <ExperienceControls
+        accent="indigo"
+        wireframe={false}
+        onAccentChange={vi.fn()}
+        onWireframeChange={vi.fn()}
+        onReset={vi.fn()}
+        onRotateLeft={onRotateLeft}
+        onRotateRight={onRotateRight}
+      />,
+    );
+
+    const left = screen.getByRole("button", {
+      name: "Rotate workspace left",
+    });
+    left.focus();
+    await user.keyboard("{Enter}");
+    expect(onRotateLeft).toHaveBeenCalledOnce();
+
+    const right = screen.getByRole("button", {
+      name: "Rotate workspace right",
+    });
+    right.focus();
+    await user.keyboard(" ");
+    expect(onRotateRight).toHaveBeenCalledOnce();
   });
 });

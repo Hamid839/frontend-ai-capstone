@@ -92,23 +92,23 @@ export default async function HealthPage() {
 
         <dl className="mt-6 grid gap-3 text-sm sm:grid-cols-2">
           <div>
-            <dt className="text-slate-500">Service</dt>
+            <dt className="text-slate-400">Service</dt>
             <dd className="font-mono text-slate-200">{health.service}</dd>
           </div>
           <div>
-            <dt className="text-slate-500">Checked at (UTC)</dt>
+            <dt className="text-slate-400">Checked at (UTC)</dt>
             <dd className="font-mono text-slate-200">{health.checkedAt}</dd>
           </div>
           {health.upstream && (
             <>
               <div>
-                <dt className="text-slate-500">Upstream status</dt>
+                <dt className="text-slate-400">Upstream status</dt>
                 <dd className="font-mono text-slate-200">
                   {health.upstream.status}
                 </dd>
               </div>
               <div>
-                <dt className="text-slate-500">Upstream origin</dt>
+                <dt className="text-slate-400">Upstream origin</dt>
                 <dd className="font-mono text-slate-200">
                   {health.upstream.origin}
                 </dd>

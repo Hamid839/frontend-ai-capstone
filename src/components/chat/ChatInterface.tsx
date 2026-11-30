@@ -116,6 +116,21 @@ export function ChatInterface() {
   const [pinToBottom, setPinToBottom] = useState(true);
   const [showJump, setShowJump] = useState(false);
   const [retrying, setRetrying] = useState(false);
+  const [assistantAnnouncement, setAssistantAnnouncement] = useState("");
+  const previousIsLoading = useRef(false);
+
+  useEffect(() => {
+    if (isLoading && !previousIsLoading.current) {
+      setAssistantAnnouncement("Assistant is responding.");
+    } else if (!isLoading && previousIsLoading.current) {
+      if (error) {
+        setAssistantAnnouncement("Assistant response failed.");
+      } else {
+        setAssistantAnnouncement("Assistant response complete.");
+      }
+    }
+    previousIsLoading.current = isLoading;
+  }, [isLoading, error]);
 
   useEffect(() => {
     const el = listRef.current;
@@ -164,11 +179,6 @@ export function ChatInterface() {
     messages.length > 0 &&
     messages[messages.length - 1]?.role === "user";
 
-  const streamingAssistant =
-    isLoading &&
-    messages.length > 0 &&
-    messages[messages.length - 1]?.role === "assistant";
-
   const canRetry =
     Boolean(error) &&
     !isLoading &&
@@ -193,8 +203,6 @@ export function ChatInterface() {
       <div
         ref={listRef}
         className="relative flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 py-4 sm:px-4"
-        aria-live="polite"
-        aria-relevant="additions"
       >
         {messages.length === 0 && !error ? (
           <ChatEmptyState onPick={fillExample} disabled={isLoading} />
@@ -310,9 +318,6 @@ export function ChatInterface() {
 
         {waitingForFirstToken ? <ChatSkeleton /> : null}
 
-        {streamingAssistant ? (
-          <p className="sr-only">Assistant is responding</p>
-        ) : null}
 
         {error ? (
           <ChatErrorBanner
@@ -325,6 +330,15 @@ export function ChatInterface() {
 
         <div ref={bottomRef} />
       </div>
+
+      <p
+        className="sr-only"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {assistantAnnouncement}
+      </p>
 
       {showJump ? (
         <div className="flex justify-center border-t border-slate-800 bg-slate-950/90 py-1.5">
@@ -367,7 +381,7 @@ export function ChatInterface() {
               }
             }
           }}
-          className="max-h-32 min-h-[44px] flex-1 resize-y rounded-lg border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+          className="max-h-32 min-h-[44px] flex-1 resize-y rounded-lg border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
         />
 
         {isLoading ? (
@@ -376,7 +390,7 @@ export function ChatInterface() {
             onClick={() => stop()}
             className="h-11 shrink-0 rounded-lg border border-slate-600 bg-slate-800 px-4 text-sm font-medium text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
           >
-            Stop
+            Stop generating
           </button>
         ) : (
           <button
