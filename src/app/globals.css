@@ -28,3 +28,64 @@ body {
   --color-background: #F7F8F5;
   --color-accent: #B8D957;
 }
+
+.signature-hero {
+  background: #020617;
+}
+
+.signature-hero::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(2, 6, 23, 0.72), rgba(2, 6, 23, 0.16) 85%),
+    linear-gradient(0deg, rgba(2, 6, 23, 0.22), transparent 45%);
+  content: "";
+  pointer-events: none;
+}
+
+.signature-hero__shader,
+.signature-hero__fallback,
+.signature-hero__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.signature-hero__shader {
+  overflow: hidden;
+  background: #020617;
+}
+
+.signature-hero__fallback {
+  background:
+    radial-gradient(ellipse at 75% 34%, rgba(14, 116, 144, 0.4), transparent 38%),
+    radial-gradient(ellipse at 74% 77%, rgba(79, 70, 229, 0.44), transparent 42%),
+    radial-gradient(ellipse at 53% 55%, rgba(109, 40, 217, 0.28), transparent 42%),
+    linear-gradient(135deg, #020617, #0b1536 62%, #020617);
+}
+
+.signature-hero__canvas {
+  opacity: 0;
+  transition: opacity 500ms ease;
+  pointer-events: none;
+}
+
+.signature-hero__canvas[data-ready="true"] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signature-hero__canvas {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .signature-hero::after {
+    background:
+      linear-gradient(90deg, rgba(2, 6, 23, 0.7), rgba(2, 6, 23, 0.28)),
+      linear-gradient(0deg, rgba(2, 6, 23, 0.3), transparent 55%);
+  }
+}
