@@ -1,127 +1,270 @@
 # Hamid Shoukat — Frontend Developer Portfolio
 
-A personal portfolio presenting Hamid Shoukat's frontend work, project case
-studies, learning notes, and AI-assisted portfolio chat. The site focuses on
-responsive React interfaces connected to real application data, with project
-contributions described accurately.
+## Project overview
+
+This Next.js portfolio presents Hamid Shoukat's frontend work, project case
+studies, learning notes, interactive interface examples, and an AI chat about
+the portfolio. It is designed to make project contributions and product
+functionality easy to explore while keeping the descriptions grounded in the
+work that was actually done.
+
+## Live demo
+
+[https://hamid-shoukat.vercel.app/](https://hamid-shoukat.vercel.app/)
+
+## Screenshots
+
+There are no genuine project screenshots in the repository yet. Add reviewed
+screenshots captured from the running site at these suggested paths:
+
+- `docs/screenshots/homepage.png`
+- `docs/screenshots/ai-chat.png`
+- `docs/screenshots/experience.png`
+
+No placeholder or unrelated images are embedded here. Add a Markdown image
+only after the corresponding screenshot exists in the repository.
+
+## Features
+
+- **Signature shader hero:** a custom GLSL/WebGL aurora on the homepage with
+  subtle pointer response, reduced-motion support, and a CSS gradient fallback.
+- **Project work and case studies:** `/work` distinguishes Hamid's MedNoviAI
+  patient-side contributions from the wider project and describes FocusBoard
+  as a local-first planner.
+- **AI portfolio chat:** `/chat` streams Google Gemini responses and can search
+  a small, static set of verified project records.
+- **Interactive 3D workspace:** `/experience` presents a procedural Three.js
+  workspace with controls and loading/WebGL fallbacks.
+- **Accessible interface examples:** `/playground` and
+  `/playground/buttons` demonstrate interactive UI patterns.
+- **Portfolio pages:** `/about`, `/contact`, and `/notes`, with optional
+  browser-visible booking link and an optional CV file when supplied.
+- **Health endpoint:** `/health`.
 
 ## Technology stack
 
-- Next.js App Router and React
-- TypeScript
-- Tailwind CSS
-- Vercel for deployment
-- Google AI through a server-side API route for the optional portfolio chat
+Versions below are the versions/ranges declared in `package.json`; the npm
+lockfile pins the resolved dependency tree.
 
-## Local setup
+| Technology | Package/version |
+| --- | --- |
+| Next.js App Router | `next` `^15.5.29` |
+| React | `react` / `react-dom` `^19.0.0` |
+| TypeScript | `typescript` `^5.7.2` |
+| Tailwind CSS | `tailwindcss` `^3.4.16` |
+| Vercel AI SDK | `ai` `4.3.19`; `@ai-sdk/react` `1.2.12` |
+| Google Gemini provider | `@ai-sdk/google` `1.2.22` |
+| Zod | `zod` `3.25.76` |
+| 3D rendering | `@react-three/fiber` `^9.8.2`; `three` `^0.187.0` |
+| Unit/component tests | `vitest` `5.1.1`; `@testing-library/react` `16.3.3` |
+| Browser tests | `@playwright/test` `1.65.1` |
+| Deployment analytics | `@vercel/analytics` `^2.0.1` |
 
-Requirements: Node.js LTS and npm.
+The project is deployed on Vercel. The repository does not include Vercel
+account or project settings.
+
+## Getting started
+
+### Prerequisites
+
+- Node.js **22.22.2**, matching the version pinned in GitHub Actions.
+- npm (the repository includes `package-lock.json`).
+
+The root `package.json` does not declare an `engines` range. Node 22.22.2 is
+the project's tested CI baseline.
+
+### Install and run
 
 ```bash
-npm install
+git clone https://github.com/Hamid839/frontend-ai-capstone.git
+cd frontend-ai-capstone
+npm ci
+```
+
+Copy the example environment file. In PowerShell:
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+In the copied `.env.local`, set `GOOGLE_GENERATIVE_AI_API_KEY` to your own
+Google AI Studio API key if you want to use `/chat`. Do not commit `.env.local`
+or put the key in any `NEXT_PUBLIC_` variable. The portfolio pages work without
+the key; the chat endpoint returns a configuration error until one is set.
+
+Optionally set `NEXT_PUBLIC_BOOKING_URL` to an absolute `http://` or `https://`
+booking page. It is public site configuration, not a secret. Unsafe or invalid
+values are not rendered as links.
+
+Start the development server:
+
+```bash
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
 
-The portfolio pages work without AI credentials. To use the chat locally,
-configure `GOOGLE_GENERATIVE_AI_API_KEY` in `.env.local`; keep this server-side
-secret out of client code and version control. To enable a booking action, set
-`NEXT_PUBLIC_BOOKING_URL` to a real public booking URL in `.env.local`. This is
-a public link, not a secret. With no booking URL, the action is omitted outside
-development and a setup hint is shown during development.
+## Environment variables
 
-## Main routes
+| Variable | Purpose | Required |
+| --- | --- | --- |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | Server-side Google Gemini credential for the chat API. **Secret; never prefix with `NEXT_PUBLIC_`.** | Required to use AI chat; other portfolio pages do not need it. |
+| `GOOGLE_MODEL` | Server-side Gemini model override. Defaults to `gemini-3.8-flash`. | No |
+| `NEXT_PUBLIC_BOOKING_URL` | Optional public booking URL rendered as a link. Only absolute HTTP(S) URLs are accepted. | No |
+| `NODE_ENV` | Next.js runtime mode, such as development or production. Set by Next.js. | Do not configure manually |
+| `CI` | Enables CI-specific Playwright behavior. Set by the CI runner. | Do not configure manually |
+| `PLAYWRIGHT_BASE_URL` | Optional Playwright base URL override; defaults to `http://127.0.0.1:3000`. | No |
 
-| Route | Purpose |
+`.env.example` contains placeholders only. Keep real credentials in `.env.local`
+for local development and in the appropriate server-side Vercel environment
+settings for deployments.
+
+## Available scripts
+
+| Command | Purpose |
 | --- | --- |
-| `/` | Homepage and frontend developer positioning |
-| `/work` | Project summaries and case studies |
-| `/about` | Background, learning, interests, and technologies |
-| `/contact` | Email, GitHub, LinkedIn, optional CV, and booking link |
-| `/notes` | Notes and learning section for future posts |
-| `/chat` | AI chat about portfolio projects |
-| `/playground` | Accessible interactive component examples |
-| `/experience` | Interactive procedural 3D developer workspace |
-| `/health` | Server-rendered health check |
+| `npm run dev` | Start the Next.js development server. |
+| `npm run build` | Create the optimized production build. |
+| `npm run start` | Serve a previously built production application. |
+| `npm run lint` | Run the configured Next.js lint command. |
+| `npx tsc --noEmit` | Type-check the project without emitting JavaScript. |
+| `npm run test` | Start Vitest in watch mode. |
+| `npm run test:run` | Run the complete Vitest suite once. |
+| `npm run test:e2e` | Run the Playwright end-to-end suite. |
 
-The chat endpoint is `/api/chat`. Its model credentials are read server-side;
-do not expose them through `NEXT_PUBLIC_*` variables or commit them.
+The Playwright configuration targets Chromium. Locally it builds and starts the
+production app; CI runs the build as a separate step and starts that build for
+the browser tests.
 
-## CV asset
+## Architecture overview
 
-No CV PDF is currently included. Add the verified file at
-`public/Hamid-Shoukat-CV.pdf`; the Contact page will then show a downloadable
-link to `/Hamid-Shoukat-CV.pdf`. Do not add an unverified or placeholder CV.
+- `src/app/` contains App Router pages, the root layout, global styles, and
+  `src/app/api/chat/route.ts`.
+- `src/components/` contains shared navigation, chat UI, the homepage shader,
+  and the 3D experience components.
+- `src/components/chat/ChatInterface.tsx` uses `useChat` from `@ai-sdk/react`
+  and submits conversation messages to `/api/chat`.
+- `src/lib/ai/config.ts` holds the Gemini model, system prompt, and chat limits.
+- `src/lib/ai/tools/search-portfolio-projects.ts` defines the bounded project
+  search tool and its static portfolio records.
+- `src/app/api/chat/route.test.ts`, component `__tests__` directories, and
+  `e2e/` contain API, component, and browser tests.
+- `src/components/home/SignatureShader.tsx` contains the homepage WebGL
+  lifecycle and GLSL shader. `docs/FE-AA3-SHADER.md` explains its implementation.
+- `src/components/experience/` contains the separate React Three Fiber
+  experience documented in `docs/FE-AA2-3D-EXPERIENCE.md`.
 
-## Updating the portfolio
+The chat request lifecycle is:
 
-- Edit the homepage positioning in `src/app/page.tsx`.
-- Update background and experience in `src/app/about/page.tsx` using verified
-  details only.
-- Update project summaries and case studies in `src/app/work/page.tsx`.
-- Update contact information, booking configuration, or social URLs in
-  `src/app/contact/page.tsx`.
-- Add learning posts or topics in `src/app/notes/page.tsx`.
-- Put the real CV PDF in `public/` with the filename above; no link is shown
-  until the file exists.
-- Shared navigation and footer links are in `src/components/Header.tsx` and
-  `src/components/Footer.tsx`.
-- The FE-AA2 3D experience is documented in `docs/FE-AA2-3D-EXPERIENCE.md`.
+**Browser chat → `/api/chat` → bounded body and message validation → Gemini
+streaming → optional portfolio search tool → streamed response to the browser.**
 
-## FE-AA2 3D experience
+## AI integration and tool grounding
 
-The `/experience` route presents an interactive procedural developer workspace
-built with React Three Fiber and Three.js. It includes a desk platform, monitor,
-keyboard, small workspace objects and floating geometric elements.
+The chat uses Google Gemini through `@ai-sdk/google` and the Vercel AI SDK
+(`ai` / `@ai-sdk/react`). The default model is `gemini-3.8-flash`; deployments
+can override it with the server-side `GOOGLE_MODEL` setting. The API key remains
+server-side. `streamText` streams the response in the data-stream format
+consumed by `useChat`.
 
-### Technologies
+When a project lookup is useful, the model may call
+`searchPortfolioProjects`. This tool does **not** search the internet, run
+arbitrary code, or access a database. It searches static records for the
+MedNoviAI patient-side contribution and FocusBoard. It normalizes query terms
+and ranks records by keyword overlap:
 
-- Next.js App Router
-- React 19
-- React Three Fiber
-- Three.js
-- Tailwind CSS
+- Query length is 2–100 characters.
+- The tool defaults to three results and allows at most five.
+- Results come only from the records in
+  `src/lib/ai/tools/search-portfolio-projects.ts`.
 
-### Interactions
+The API also applies per-request caps: 64 KiB of request bytes, 20 messages,
+2,000 characters per message, 10,000 combined conversation characters, at most
+512 generated tokens, and a 30-second route duration. These caps limit an
+individual request; they are **not** a guaranteed per-IP or distributed
+request-frequency quota. The chat UI prevents submissions that exceed the
+message or combined-text limits and advises refreshing to start a new
+conversation; conversation history is held in the browser's chat state.
 
-- Drag or swipe the scene to rotate the camera.
-- Choose Indigo, Emerald or Amber to change the 3D accent colour.
-- Switch between solid and wireframe rendering.
-- Reset the camera with the Reset view control.
-- Open the Work page again from the route-level portfolio link.
+## Technical decisions
 
-### Loading and fallback behavior
+- **Next.js App Router:** pages and the chat API share one Next.js application.
+- **Server-side credentials:** Gemini credentials are read only by the API
+  route; public booking configuration is separate.
+- **Bounded project search:** a static, limited tool returns only project facts
+  curated in the repository.
+- **Streaming:** the chat uses the existing AI SDK data-stream response format
+  and limits both generation steps and output tokens.
+- **Custom shader:** the homepage shader uses a small WebGL implementation, a
+  capped device-pixel ratio, and a static CSS fallback. Reduced-motion users
+  do not run the continuous shader animation.
+- **3D experience:** the Three.js route is dynamically loaded near the
+  viewport and has non-WebGL fallbacks. See
+  `docs/FE-AA2-3D-EXPERIENCE.md`.
 
-The 3D component is dynamically imported with SSR disabled and is initialized
-only after its container approaches the viewport through an
-`IntersectionObserver`. A static workspace preview is shown while loading and
-for low-power, data-saving or WebGL-unavailable contexts.
+## Testing and quality checks
 
-No external 3D model or texture is used. One honest performance note is that
-React Three Fiber and Three.js still add a WebGL-specific chunk that is larger
-than ordinary page JavaScript; this route delays that chunk until it is needed
-instead of loading it on the initial homepage bundle.
-
-With more time, I would add a measured WebGL device fallback matrix, collect
-real bundle-size and frame-time measurements across target devices, and add
-automated browser coverage for interaction and loading states.
-
-## Quality checks
+Run the unit/component tests, type check, lint, and production build with:
 
 ```bash
-npm run build
+npm run test:run
 npx tsc --noEmit
+npm run lint
+npm run build
 ```
 
-## Deploy to Vercel
+Run the browser suite with:
 
-1. Import the repository in Vercel and keep the detected Next.js framework
-   settings.
-2. Add server-only environment variables in the Vercel project settings if the
-   AI chat is enabled. Never put API credentials in source code or public
-   environment variables.
-3. Optionally set `NEXT_PUBLIC_BOOKING_URL` to a verified public booking page.
-   Leave it unset to omit the booking action.
-4. Deploy the project. Vercel can create preview deployments for pull requests
-   and production deployments from the configured branch.
+```bash
+npm run test:e2e
+```
+
+Vitest covers API validation and UI/component behavior. Playwright covers
+selected chat and 3D experience flows in Chromium; the chat API is mocked in
+the chat browser test, so that test does not verify a live Gemini credential or
+provider response. GitHub Actions runs TypeScript, lint, Vitest, a production
+build, and the existing Chromium tests on Node 22.22.2.
+
+Automated checks do not replace manual testing. In particular, verify real
+provider configuration, mobile Safari and other browsers, keyboard/focus
+behavior, reduced motion, WebGL fallback, and hidden-tab pause/resume.
+
+## Deployment
+
+The repository is a Next.js application and can be imported into Vercel using
+the platform's detected Next.js settings. The repository does not specify the
+Vercel project name, production branch, account, or dashboard configuration;
+confirm those in the Vercel project before release.
+
+Set `GOOGLE_GENERATIVE_AI_API_KEY` as a **server-side** environment variable
+for each Vercel environment where the chat should work. Set
+`GOOGLE_MODEL` only when overriding the default. Set
+`NEXT_PUBLIC_BOOKING_URL` only when the optional booking link is wanted; it is
+public and must not contain credentials. Redeploy after changing deployment
+environment variables so the new build uses the configuration. Preview and
+production behavior depends on the environment/branch settings configured in
+the Vercel dashboard.
+
+## How AI tools were used
+
+AI assistants were used as development aids for code exploration,
+implementation suggestions, debugging, test development, documentation, and
+review. Their output was treated as a proposal: project code and claims were
+checked against the repository, and changes were verified with the available
+type, test, lint, build, and browser checks. The project owner remains
+responsible for decisions, integration, and the resulting code.
+
+## Known limitations
+
+- There is no shared rate-limiting service or guaranteed per-IP request quota.
+  Input and output limits reduce per-request exposure but cannot prevent
+  repeated public requests or guarantee a maximum bill.
+- Chat availability and cost depend on Google's service, model availability,
+  and the configured API account.
+- The model can still produce inaccurate answers; the search tool only grounds
+  lookups in its small static project dataset.
+- Browser verification is currently configured for Chromium only. Other
+  browsers, mobile Safari, real-device shader performance, and some manual
+  accessibility checks still need verification.
+- No genuine screenshots or CV PDF are currently included. Add only reviewed
+  screenshots or a verified CV asset; do not use placeholders as evidence.

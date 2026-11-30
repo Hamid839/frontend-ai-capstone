@@ -9,7 +9,11 @@ import {
 import { ChatEmptyState } from "@/components/chat/ChatEmptyState";
 import { ChatSkeleton } from "@/components/chat/ChatSkeleton";
 import { ChatErrorBanner } from "@/components/chat/ChatErrorBanner";
-import { MAX_CHAT_MESSAGE_LENGTH } from "@/lib/ai/config";
+import {
+  MAX_CHAT_MESSAGES,
+  MAX_CHAT_MESSAGE_LENGTH,
+  MAX_CHAT_TOTAL_CHARACTERS,
+} from "@/lib/ai/config";
 
 type PortfolioSearchResult = {
   query: string;
@@ -178,6 +182,20 @@ export function ChatInterface() {
       inputRef.current?.focus();
       return;
     }
+    if (messages.length >= MAX_CHAT_MESSAGES) {
+      setInputError(
+        `This conversation reached the ${MAX_CHAT_MESSAGES}-message limit. Refresh the page to start a new conversation.`,
+      );
+      inputRef.current?.focus();
+      return;
+    }
+    if (conversationCharacters + input.length > MAX_CHAT_TOTAL_CHARACTERS) {
+      setInputError(
+        `This conversation reached the ${MAX_CHAT_TOTAL_CHARACTERS.toLocaleString()}-character limit. Refresh the page to start a new conversation.`,
+      );
+      inputRef.current?.focus();
+      return;
+    }
     setInputError("");
     setPinToBottom(true);
     handleSubmit(event);
@@ -198,6 +216,10 @@ export function ChatInterface() {
     Boolean(error) &&
     !isLoading &&
     messages.some((message) => message.role === "user");
+  const conversationCharacters = messages.reduce(
+    (total, message) => total + message.content.length,
+    0,
+  );
 
   function retryLastRequest() {
     if (!canRetry || retrying) return;

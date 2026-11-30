@@ -5,59 +5,119 @@ import {
   CHAT_SYSTEM_PROMPT,
   CHAT_TEMPERATURE,
   DEFAULT_CHAT_MODEL,
+  MAX_CHAT_MESSAGES,
   MAX_CHAT_MESSAGE_LENGTH,
+  MAX_CHAT_OUTPUT_TOKENS,
+  MAX_CHAT_REQUEST_BYTES,
+  MAX_CHAT_TOTAL_CHARACTERS,
 } from "@/lib/ai/config";
 import { searchPortfolioProjects } from "@/lib/ai/tools/search-portfolio-projects";
+
+export const maxDuration = 30;
 
 function jsonError(message: string, status: number) {
   return Response.json({ error: message }, { status });
 }
 
-function extractText(value: unknown): string | null {
-  if (typeof value === "string") return value;
+function logFailure(stage: string, error: unknown) {
+  const errorName = error instanceof Error ? error.name : "UnknownError";
+  console.error(`[api/chat] ${stage}`, errorName);
+}
 
-  if (Array.isArray(value)) {
-    const text = value
-      .map((part) => {
-        if (
-          typeof part === "object" &&
-          part !== null &&
-          "text" in part &&
-          typeof part.text === "string"
-        ) {
-          return part.text;
+type ReadBodyResult =
+  | { ok: true; body: unknown }
+  | { ok: false; response: Response };
+
+async function readJsonBody(req: Request): Promise<ReadBodyResult> {
+  const contentLength = req.headers.get("content-length");
+  if (
+    contentLength &&
+    /^\d+$/.test(contentLength) &&
+    Number(contentLength) > MAX_CHAT_REQUEST_BYTES
+  ) {
+    return {
+      ok: false,
+      response: jsonError(
+        `Request body must be ${MAX_CHAT_REQUEST_BYTES.toLocaleString()} bytes or fewer.`,
+        413,
+      ),
+    };
+  }
+
+  if (!req.body) {
+    return {
+      ok: false,
+      response: jsonError("Request body must be valid JSON.", 400),
+    };
+  }
+
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_CHAT_REQUEST_BYTES) {
+        try {
+          await reader.cancel();
+        } catch (error) {
+          logFailure("Could not cancel oversized request body", error);
         }
-        return "";
-      })
-      .filter(Boolean)
-      .join("");
+        return {
+          ok: false,
+          response: jsonError(
+            `Request body must be ${MAX_CHAT_REQUEST_BYTES.toLocaleString()} bytes or fewer.`,
+            413,
+          ),
+        };
+      }
 
-    return text || null;
+      chunks.push(value);
+    }
+  } catch (error) {
+    logFailure("Could not read request body", error);
+    return {
+      ok: false,
+      response: jsonError("Request body could not be read.", 400),
+    };
+  } finally {
+    reader.releaseLock();
   }
 
-  if (typeof value === "object" && value !== null && "parts" in value) {
-    return extractText(value.parts);
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
   }
 
-  return null;
+  try {
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    return { ok: true, body: JSON.parse(text) as unknown };
+  } catch {
+    return {
+      ok: false,
+      response: jsonError("Request body must be valid JSON.", 400),
+    };
+  }
 }
 
 function normalizeMessage(value: unknown, index: number): Message | null {
-  if (typeof value !== "object" || value === null) return null;
-
-  if (!("role" in value) ||
-      (value.role !== "user" && value.role !== "assistant")) {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    Array.isArray(value) ||
+    !("role" in value) ||
+    (value.role !== "user" && value.role !== "assistant") ||
+    !("content" in value) ||
+    typeof value.content !== "string"
+  ) {
     return null;
   }
-
-  const content =
-    "content" in value
-      ? extractText(value.content)
-      : "parts" in value
-        ? extractText(value.parts)
-        : null;
-
-  if (!content?.trim()) return null;
 
   return {
     id:
@@ -65,54 +125,69 @@ function normalizeMessage(value: unknown, index: number): Message | null {
         ? value.id
         : `message-${index}`,
     role: value.role,
-    content,
+    content: value.content,
   };
 }
 
 export async function POST(req: Request) {
-  if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
-    return jsonError(
-      "Google AI API key is missing. Configure GOOGLE_GENERATIVE_AI_API_KEY.",
-      503
-    );
-  }
-
-  let body: unknown;
-
-  try {
-    body = await req.json();
-  } catch {
-    return jsonError("Request body must be valid JSON.", 400);
-  }
+  const parsedBody = await readJsonBody(req);
+  if (!parsedBody.ok) return parsedBody.response;
+  const { body } = parsedBody;
 
   if (
     typeof body !== "object" ||
     body === null ||
+    Array.isArray(body) ||
     !("messages" in body) ||
     !Array.isArray(body.messages)
   ) {
     return jsonError("Request must include a messages array.", 400);
   }
 
-  const messages = body.messages.map(normalizeMessage);
-
-  if (messages.length === 0 || messages.some((message) => message === null)) {
+  if (body.messages.length === 0) {
+    return jsonError("Messages must contain user or assistant text.", 400);
+  }
+  if (body.messages.length > MAX_CHAT_MESSAGES) {
     return jsonError(
-      "Messages must contain user or assistant text.",
-      400
+      `A request may contain at most ${MAX_CHAT_MESSAGES} messages.`,
+      413,
     );
   }
 
-  if (
-    messages.some(
-      (message) =>
-        message !== null &&
-        message.content.length > MAX_CHAT_MESSAGE_LENGTH,
-    )
-  ) {
+  const messages = body.messages.map(normalizeMessage);
+
+  if (!messages.every((message): message is Message => message !== null)) {
     return jsonError(
-      `Each message must be ${MAX_CHAT_MESSAGE_LENGTH.toLocaleString()} characters or fewer.`,
-      413,
+      "Each message must contain non-empty user or assistant text.",
+      400,
+    );
+  }
+
+  let totalCharacters = 0;
+  for (const message of messages) {
+    if (message.content.length > MAX_CHAT_MESSAGE_LENGTH) {
+      return jsonError(
+        `Each message must be ${MAX_CHAT_MESSAGE_LENGTH.toLocaleString()} characters or fewer.`,
+        413,
+      );
+    }
+    if (!message.content.trim()) {
+      return jsonError("Messages must contain non-empty text.", 400);
+    }
+
+    totalCharacters += message.content.length;
+    if (totalCharacters > MAX_CHAT_TOTAL_CHARACTERS) {
+      return jsonError(
+        `Conversation text must be ${MAX_CHAT_TOTAL_CHARACTERS.toLocaleString()} characters or fewer.`,
+        413,
+      );
+    }
+  }
+
+  if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
+    return jsonError(
+      "The AI assistant is not configured. Please try again later.",
+      503,
     );
   }
 
@@ -120,24 +195,26 @@ export async function POST(req: Request) {
     const result = streamText({
       model: google(DEFAULT_CHAT_MODEL),
       system: CHAT_SYSTEM_PROMPT,
-      messages: convertToCoreMessages(messages as Message[]),
+      messages: convertToCoreMessages(messages),
       temperature: CHAT_TEMPERATURE,
+      maxTokens: MAX_CHAT_OUTPUT_TOKENS,
       tools: { searchPortfolioProjects },
       maxSteps: 2,
       onError: ({ error }) => {
-        console.error("[api/chat] Gemini stream error:", error);
+        logFailure("Gemini stream failed", error);
       },
     });
 
     return result.toDataStreamResponse({
-      getErrorMessage: (error) =>
-        error instanceof Error
-          ? error.message
-          : "Google Gemini stream failed.",
+      getErrorMessage: () =>
+        "The AI assistant is temporarily unavailable. Please try again later.",
     });
   } catch (error) {
-    console.error("[api/chat] Failed to start Gemini chat:", error);
+    logFailure("Could not start Gemini chat", error);
 
-    return jsonError("Unable to start Google Gemini chat.", 500);
+    return jsonError(
+      "The AI assistant is temporarily unavailable. Please try again later.",
+      500,
+    );
   }
 }

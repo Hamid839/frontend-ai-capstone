@@ -1,7 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MAX_CHAT_MESSAGE_LENGTH } from "@/lib/ai/config";
+import {
+  MAX_CHAT_MESSAGES,
+  MAX_CHAT_MESSAGE_LENGTH,
+  MAX_CHAT_TOTAL_CHARACTERS,
+} from "@/lib/ai/config";
 
 const useChatMock = vi.fn();
 
@@ -114,6 +118,56 @@ describe("ChatInterface — pending, streaming, error", () => {
     expect(
       screen.getByRole("alert"),
     ).toHaveTextContent(/2,000 characters or fewer/i);
+  });
+
+  it("rejects a submission that would exceed the message count limit", () => {
+    const handleSubmit = vi.fn();
+    useChatMock.mockReturnValue(
+      mockChat({
+        input: "Another question",
+        handleSubmit,
+        messages: Array.from({ length: MAX_CHAT_MESSAGES }, (_, index) => ({
+          id: `m${index}`,
+          role: "user",
+          content: "Earlier message",
+        })),
+      }),
+    );
+
+    render(<ChatInterface />);
+    fireEvent.submit(
+      screen.getByRole("textbox", { name: /message/i }).closest("form")!,
+    );
+
+    expect(handleSubmit).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      /20-message limit/i,
+    );
+  });
+
+  it("rejects a submission that would exceed the combined text limit", () => {
+    const handleSubmit = vi.fn();
+    useChatMock.mockReturnValue(
+      mockChat({
+        input: "x".repeat(1_001),
+        handleSubmit,
+        messages: Array.from({ length: 5 }, (_, index) => ({
+          id: `m${index}`,
+          role: "user",
+          content: "x".repeat(1_800),
+        })),
+      }),
+    );
+
+    render(<ChatInterface />);
+    fireEvent.submit(
+      screen.getByRole("textbox", { name: /message/i }).closest("form")!,
+    );
+
+    expect(handleSubmit).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      `${MAX_CHAT_TOTAL_CHARACTERS.toLocaleString()}-character limit`,
+    );
   });
 
   it("preserves valid chat submission behaviour", async () => {
