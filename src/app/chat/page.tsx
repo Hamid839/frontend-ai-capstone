@@ -18,9 +18,9 @@ export default function ChatPage() {
           Ask about my work
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-slate-400 sm:text-base">
-          Responses stream from a secure server route. Project searches render
-          as cards. If a request fails mid-stream, use Retry last message —
-          earlier turns stay intact.
+          Responses stream from Google Gemini through a secure server route.
+          Project searches render as cards. If a request fails mid-stream,
+          use Retry last message — earlier turns stay intact.
         </p>
       </header>
 

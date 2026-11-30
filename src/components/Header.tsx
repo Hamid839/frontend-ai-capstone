@@ -15,7 +15,7 @@ export function Header() {
       <div className="mx-auto flex max-w-5xl flex-col items-start gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6 sm:py-4">
         <Link
           href="/"
-          className="text-lg font-semibold tracking-tight text-white hover:text-brand-300 transition"
+          className="inline-flex min-h-11 items-center text-lg font-semibold tracking-tight text-white transition hover:text-brand-300"
         >
           Hamid Shoukat
         </Link>
@@ -28,7 +28,7 @@ export function Header() {
             <Link
               key={item.href}
               href={item.href}
-              className="rounded-md px-2 py-1.5 text-xs text-slate-300 transition hover:bg-slate-800 hover:text-white sm:px-3 sm:text-sm"
+              className="inline-flex min-h-11 items-center rounded-md px-3 text-sm text-slate-300 transition hover:bg-slate-800 hover:text-white"
             >
               {item.label}
             </Link>
