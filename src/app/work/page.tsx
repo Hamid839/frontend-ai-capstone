@@ -106,12 +106,15 @@ export default function WorkPage() {
               <p className="mt-5">
                 <a
                   href={project.projectHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  {...(project.projectHref.startsWith("http")
+                    ? { target: "_blank", rel: "noopener noreferrer" }
+                    : {})}
                   className="inline-flex min-h-11 items-center rounded-md text-sm font-medium text-brand-300 underline decoration-brand-300/50 underline-offset-4 transition hover:text-brand-200"
                 >
                   {project.projectLabel}
-                  <span className="sr-only"> (opens in a new tab)</span>
+                  {project.projectHref.startsWith("http") ? (
+                    <span className="sr-only"> (opens in a new tab)</span>
+                  ) : null}
                 </a>
               </p>
             </article>

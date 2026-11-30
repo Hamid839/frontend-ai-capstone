@@ -26,7 +26,7 @@ export default function ContactPage() {
 
       <ul className="mt-10 space-y-6">
         <li>
-          <h2 className="text-xs uppercase tracking-wider text-slate-500">
+          <h2 className="text-xs uppercase tracking-wider text-slate-400">
             Email
           </h2>
           <a
@@ -37,7 +37,7 @@ export default function ContactPage() {
           </a>
         </li>
         <li>
-          <h2 className="text-xs uppercase tracking-wider text-slate-500">
+          <h2 className="text-xs uppercase tracking-wider text-slate-400">
             GitHub
           </h2>
           <a
@@ -51,7 +51,7 @@ export default function ContactPage() {
           </a>
         </li>
         <li>
-          <h2 className="text-xs uppercase tracking-wider text-slate-500">
+          <h2 className="text-xs uppercase tracking-wider text-slate-400">
             LinkedIn
           </h2>
           <a

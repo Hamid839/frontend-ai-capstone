@@ -25,10 +25,12 @@ export function ExperienceFallback({ accent, reason = "loading" }: Props) {
   return (
     <div
       className="relative flex h-full min-h-[320px] items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_50%_20%,rgba(99,102,241,0.16),transparent_45%),linear-gradient(145deg,#020617,#0f172a)] px-6"
-      role="img"
-      aria-label={`Static preview of a developer workspace. ${message}`}
     >
-      <div className="w-full max-w-[420px]">
+      <div
+        className="w-full max-w-[420px]"
+        role="img"
+        aria-label="Static preview of a developer workspace"
+      >
         <div className="mx-auto w-[82%] rounded-lg border border-slate-700 bg-slate-900 p-3 shadow-2xl">
           <div className="flex items-center gap-1.5 border-b border-slate-700 pb-2">
             <span className="h-2 w-2 rounded-full bg-rose-400" />

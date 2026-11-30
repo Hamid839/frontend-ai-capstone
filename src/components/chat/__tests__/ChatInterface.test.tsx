@@ -65,10 +65,13 @@ describe("ChatInterface — pending, streaming, error", () => {
     expect(screen.getByRole("button", { name: /^send$/i })).toBeDisabled();
   });
 
-  it("shows pending skeleton while waiting for the first assistant token", () => {
+  it("shows pending skeleton while waiting for the first assistant token", async () => {
+    const user = userEvent.setup();
+    const stop = vi.fn();
     useChatMock.mockReturnValue(
       mockChat({
         isLoading: true,
+        stop,
         messages: [
           { id: "u1", role: "user", content: "What is FocusBoard?" },
         ],
@@ -82,7 +85,13 @@ describe("ChatInterface — pending, streaming, error", () => {
         name: /assistant is preparing a response/i,
       }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^stop$/i })).toBeInTheDocument();
+    const stopButton = screen.getByRole("button", {
+      name: /^stop generating$/i,
+    });
+    stopButton.focus();
+    await user.keyboard("{Enter}");
+    expect(stop).toHaveBeenCalled();
+    expect(screen.getByText("Assistant is responding.")).toBeInTheDocument();
   });
 
   it("renders streaming assistant content and Stop control", () => {
@@ -103,8 +112,51 @@ describe("ChatInterface — pending, streaming, error", () => {
     render(<ChatInterface />);
 
     expect(screen.getByText(/mednoviai is a patient-facing surface/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^stop$/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^stop generating$/i })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^send$/i })).not.toBeInTheDocument();
+  });
+
+  it("announces the response transition and removes Stop after completion", () => {
+    useChatMock.mockReturnValue(
+      mockChat({
+        isLoading: true,
+        messages: [
+          { id: "u1", role: "user", content: "Tell me about FocusBoard" },
+          {
+            id: "a1",
+            role: "assistant",
+            content: "FocusBoard is a local-first task planner.",
+          },
+        ],
+      }),
+    );
+
+    const { rerender } = render(<ChatInterface />);
+    expect(
+      screen.getByRole("button", { name: /^stop generating$/i }),
+    ).toBeInTheDocument();
+
+    useChatMock.mockReturnValue(
+      mockChat({
+        isLoading: false,
+        messages: [
+          { id: "u1", role: "user", content: "Tell me about FocusBoard" },
+          {
+            id: "a1",
+            role: "assistant",
+            content: "FocusBoard is a local-first task planner.",
+          },
+        ],
+      }),
+    );
+    rerender(<ChatInterface />);
+
+    expect(
+      screen.queryByRole("button", { name: /^stop generating$/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Assistant response complete."),
+    ).toBeInTheDocument();
   });
 
   it("shows error banner with retry when useChat reports an error", async () => {

@@ -49,4 +49,13 @@ test.describe("Interactive 3D developer workspace", () => {
     );
     expect(overflow).toBeLessThanOrEqual(0);
   });
+
+  test("Work page links to the experience in the same tab", async ({ page }) => {
+    await page.goto("/work");
+    const link = page.getByRole("link", {
+      name: "Open the 3D developer workspace",
+    });
+    await expect(link).toBeVisible();
+    await expect(link).not.toHaveAttribute("target", "_blank");
+  });
 });

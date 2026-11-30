@@ -146,7 +146,7 @@ export default function ButtonsPlaygroundPage() {
         <h2 className="text-sm font-medium text-slate-400">Recent events</h2>
         <div className="min-h-[6rem] rounded-lg border border-slate-800 bg-slate-950/80 p-3 font-mono text-xs text-slate-400">
           {log.length === 0 ? (
-            <span className="text-slate-600">Click a button to see lifecycle events.</span>
+            <span className="text-slate-400">Click a button to see lifecycle events.</span>
           ) : (
             <ul className="space-y-1">
               {log.map((line, i) => (
@@ -157,7 +157,7 @@ export default function ButtonsPlaygroundPage() {
         </div>
       </section>
 
-      <p className="text-center text-xs text-slate-500">
+      <p className="text-center text-xs text-slate-400">
         Tip: enable “Reduce motion” in your OS accessibility settings to verify
         the reduced-motion path (no shake, near-instant transitions, feedback
         still present via color and label).

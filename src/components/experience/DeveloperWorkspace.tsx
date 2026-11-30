@@ -9,6 +9,8 @@ type Props = {
   accent: Accent;
   wireframe: boolean;
   resetSignal: number;
+  rotationSignal: number;
+  rotationDirection: -1 | 1;
   reducedMotion: boolean;
 };
 
@@ -18,7 +20,15 @@ const accentHex: Record<Accent, string> = {
   amber: "#f59e0b",
 };
 
-function OrbitCamera({ resetSignal }: { resetSignal: number }) {
+function OrbitCamera({
+  resetSignal,
+  rotationSignal,
+  rotationDirection,
+}: {
+  resetSignal: number;
+  rotationSignal: number;
+  rotationDirection: -1 | 1;
+}) {
   const { camera, gl } = useThree();
   const spherical = useRef(new THREE.Spherical(9.2, Math.PI / 3.25, 0.72));
   const dragging = useRef(false);
@@ -30,7 +40,19 @@ function OrbitCamera({ resetSignal }: { resetSignal: number }) {
 
   useEffect(() => {
     reset();
-  }, [resetSignal]);
+    const offset = new THREE.Vector3().setFromSpherical(spherical.current);
+    camera.position.copy(offset);
+    camera.lookAt(0, 0.9, 0);
+    camera.updateProjectionMatrix();
+  }, [resetSignal, camera]);
+
+  useEffect(() => {
+    spherical.current.theta += rotationDirection * 0.35;
+    const offset = new THREE.Vector3().setFromSpherical(spherical.current);
+    camera.position.copy(offset);
+    camera.lookAt(0, 0.9, 0);
+    camera.updateProjectionMatrix();
+  }, [rotationSignal, rotationDirection, camera]);
 
   useEffect(() => {
     const element = gl.domElement;
@@ -146,6 +168,8 @@ export function DeveloperWorkspace({
   accent,
   wireframe,
   resetSignal,
+  rotationSignal,
+  rotationDirection,
   reducedMotion,
 }: Props) {
   const accentColor = accentHex[accent];
@@ -158,13 +182,19 @@ export function DeveloperWorkspace({
       camera={{ position: [6.5, 4.2, 6.5], fov: 38, near: 0.1, far: 100 }}
       gl={{ antialias: true, alpha: false, powerPreference: "low-power" }}
       className="touch-none"
+      aria-label="Interactive 3D model of a developer workspace with a monitor, keyboard and floating geometry"
+      role="img"
       onCreated={({ gl }) => {
         gl.setClearColor("#020617");
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.05;
       }}
     >
-      <OrbitCamera resetSignal={resetSignal} />
+      <OrbitCamera
+        resetSignal={resetSignal}
+        rotationSignal={rotationSignal}
+        rotationDirection={rotationDirection}
+      />
       <color attach="background" args={["#020617"]} />
       <fog attach="fog" args={["#020617", 10, 18]} />
       <ambientLight intensity={0.65} />
