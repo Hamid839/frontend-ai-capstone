@@ -159,6 +159,19 @@ The chat request lifecycle is:
 **Browser chat → `/api/chat` → bounded body and message validation → Gemini
 streaming → optional portfolio search tool → streamed response to the browser.**
 
+```mermaid
+flowchart LR
+    User[Visitor] --> UI[ChatInterface]
+    UI -->|POST messages| API["/api/chat"]
+    API -->|Validate size and text| Limits[Request limits]
+    Limits -->|Server-side credential| Gemini[Google Gemini]
+    Gemini -->|Optional tool call| Tool[searchPortfolioProjects]
+    Tool -->|Static project records| Records[MedNoviAI and FocusBoard]
+    Records --> Gemini
+    Gemini -->|AI SDK data stream| API
+    API -->|Stream| UI
+```
+
 ## AI integration and tool grounding
 
 The chat uses Google Gemini through `@ai-sdk/google` and the Vercel AI SDK
@@ -225,9 +238,34 @@ the chat browser test, so that test does not verify a live Gemini credential or
 provider response. GitHub Actions runs TypeScript, lint, Vitest, a production
 build, and the existing Chromium tests on Node 22.22.2.
 
+### Current final-submission verification
+
+Verified on 2026-12-02 in the repository worktree:
+
+- `npx tsc --noEmit`: passed.
+- `npm run test:run`: 10 test files and 51 tests passed.
+- `npm run lint`: passed with no ESLint warnings or errors.
+
+No passing build is claimed for this verification session. A build attempt
+stopped because the local `node_modules` tree was missing
+`next/dist/compiled/react-is`; an attempted `npm ci` restore was blocked by a
+Windows filesystem `UNKNOWN` error. Re-run `npm ci` and `npm run build` in a
+clean, stable environment before using a build result as final evidence.
+
+Vitest and Playwright counts are automated software-verification evidence,
+not course evaluation scores. The Playwright chat test mocks `/api/chat`,
+so it does not verify a live Gemini account or provider response.
+
 Automated checks do not replace manual testing. In particular, verify real
 provider configuration, mobile Safari and other browsers, keyboard/focus
 behavior, reduced motion, WebGL fallback, and hidden-tab pause/resume.
+
+### V2 evaluation status
+
+No verified V2 course evaluation report or official score is stored in the
+repository. Do not substitute automated test counts for course evaluation
+results. The pending evidence section is
+[`docs/final-submission/V2-EVALUATION.md`](docs/final-submission/V2-EVALUATION.md).
 
 ## Deployment
 
