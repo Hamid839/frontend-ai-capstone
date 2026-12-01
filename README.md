@@ -244,13 +244,11 @@ Verified on 2026-12-02 in the repository worktree:
 
 - `npx tsc --noEmit`: passed.
 - `npm run test:run`: 10 test files and 51 tests passed.
-- `npm run lint`: passed with no ESLint warnings or errors.
-
-No passing build is claimed for this verification session. A build attempt
-stopped because the local `node_modules` tree was missing
-`next/dist/compiled/react-is`; an attempted `npm ci` restore was blocked by a
-Windows filesystem `UNKNOWN` error. Re-run `npm ci` and `npm run build` in a
-clean, stable environment before using a build result as final evidence.
+- `npm run build`: passed; Next.js compiled successfully and generated 16 static pages.
+- `npm run test:e2e`: passed 5 of 5 Chromium tests.
+- `npm run lint`: failed in the local Windows environment with an `EIO: i/o error, read`
+  while loading the ESLint React plugin. The failure occurred while reading
+  `node_modules`; it was retried and was not a reported source-code lint error.
 
 Vitest and Playwright counts are automated software-verification evidence,
 not course evaluation scores. The Playwright chat test mocks `/api/chat`,
@@ -260,12 +258,87 @@ Automated checks do not replace manual testing. In particular, verify real
 provider configuration, mobile Safari and other browsers, keyboard/focus
 behavior, reduced motion, WebGL fallback, and hidden-tab pause/resume.
 
-### V2 evaluation status
+## V2 Evaluation
 
-No verified V2 course evaluation report or official score is stored in the
-repository. Do not substitute automated test counts for course evaluation
-results. The pending evidence section is
+### Evaluation objective
+
+The implemented agent currently evaluated in this repository is the
+**portfolio AI assistant** on `/chat`. It is intended for visitors, recruiters,
+and hiring managers who need concise answers about Hamid's frontend work.
+The assistant is expected to stay grounded in curated portfolio records and
+avoid fabricating experience or outcomes.
+
+A separate `DevApply` job-application agent is specified in
+[`docs/FL-06-personal-agent-design.md`](docs/FL-06-personal-agent-design.md),
+but it is not implemented in this Next.js repository. Its build log remains
+pending in [`docs/FL-07-build-log.md`](docs/FL-07-build-log.md).
+
+### Evaluation method
+
+No official V2 agent-evaluation dataset, rubric, prompt set, or evaluator
+report is stored in the repository. The six DevApply test prompts in
+`docs/FL-06-personal-agent-design.md` are design specifications, not completed
+evaluation runs. The build log lists all six scenarios as pending and does not
+contain run transcripts or pass/fail evidence.
+
+The existing automated evidence instead verifies software behavior:
+
+- Vitest tests API validation and React UI behavior.
+- Playwright Chromium tests cover the chat and 3D experience flows.
+- The chat Playwright test mocks `/api/chat`, so it does not test a live Gemini
+  provider.
+- TypeScript and the production build validate compilation and route generation.
+
+### Actual results
+
+No actual agent V2 evaluation result is available. Counts, percentages, and
+success examples for an agent cannot be reported without a completed
+evaluation dataset and recorded outcomes.
+
+The verified software-test results on 2026-12-02 were:
+
+| Check | Actual result |
+| --- | --- |
+| Vitest | 10 test files passed, 51 tests passed |
+| Playwright Chromium | 5 tests passed |
+| TypeScript | `npx tsc --noEmit` passed |
+| Production build | `npm run build` passed; 16 static pages generated |
+| Lint | Not completed due to a local Windows `node_modules` I/O error |
+
+These results are software checks, **not** an agent accuracy or V2 course
+evaluation score.
+
+### Representative successful software cases
+
+- Invalid chat requests and API validation are exercised by
+  [`src/app/api/chat/route.test.ts`](src/app/api/chat/route.test.ts).
+- Chat interface error, retry, empty, streaming, stop, and project-card states
+  are exercised by component tests under
+  [`src/components/chat/__tests__/`](src/components/chat/__tests__/).
+- The Playwright chat test verifies the empty-state-to-send UI flow with a mocked
+  API.
+- Playwright 3D tests verify controls, fallback semantics, mobile overflow, and
+  work-page navigation.
+
+### Failed or partial cases
+
+- No agent V2 prompt failures or successful cases can be claimed because no
+  agent evaluation run is present.
+- Local lint is currently partial: it failed while loading an installed ESLint
+  plugin, not on a reported source lint violation.
+- Real-provider chat behavior is untested.
+- No completed cross-browser, real-device, accessibility, performance,
+  Lighthouse, or WAVE report is stored.
+
+### Changes and limitations
+
+The repository has implemented request limits and a bounded static project
+search, but no documented v1-to-v2 agent evaluation records its improvement
+between versions. The pending evaluation document is
 [`docs/final-submission/V2-EVALUATION.md`](docs/final-submission/V2-EVALUATION.md).
+Official V2 evidence still needs an exact dataset or prompt set, run transcripts,
+pass/fail labels, the evaluator or rubric, the V2 date, and baseline/V2
+comparison results.
 
 ## Deployment
 
