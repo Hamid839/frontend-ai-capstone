@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { google } from "@ai-sdk/google";
 import { streamText } from "ai";
 import {
+  CHAT_SYSTEM_PROMPT,
   DEFAULT_CHAT_MODEL,
   MAX_CHAT_MESSAGES,
   MAX_CHAT_MESSAGE_LENGTH,
@@ -228,12 +229,17 @@ describe("POST /api/chat validation and streaming", () => {
     expect(google).toHaveBeenCalledWith(DEFAULT_CHAT_MODEL);
     expect(streamText).toHaveBeenCalledWith(
       expect.objectContaining({
+        system: CHAT_SYSTEM_PROMPT,
         maxSteps: 2,
         maxTokens: MAX_CHAT_OUTPUT_TOKENS,
         tools: expect.objectContaining({
           searchPortfolioProjects: expect.anything(),
         }),
       }),
+    );
+    expect(CHAT_SYSTEM_PROMPT).toMatch(/do not claim internet access/i);
+    expect(CHAT_SYSTEM_PROMPT).toMatch(
+      /verified results from\s+the portfolio search tool/i,
     );
     expect(toDataStreamResponse).toHaveBeenCalledOnce();
     expect(MAX_CHAT_REQUEST_BYTES).toBe(64 * 1024);

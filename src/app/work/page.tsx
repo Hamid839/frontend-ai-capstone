@@ -91,12 +91,9 @@ export default function WorkPage() {
               </p>
               <section
                 className="mt-5 border-t border-slate-800 pt-4"
-                aria-labelledby={`${project.id}-case-heading`}
+                aria-label={`${project.title} case study`}
               >
-                <h3
-                  id={`${project.id}-case-heading`}
-                  className="text-sm font-semibold text-white"
-                >
+                <h3 className="text-sm font-semibold text-white">
                   Case study
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate-400">

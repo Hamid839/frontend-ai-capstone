@@ -2,7 +2,8 @@ import { test, expect } from "@playwright/test";
 
 /**
  * FE-09 primary flow:
- * Visit chat → empty state visible → type a message → send (API mocked) →
+ * Visit portfolio → follow the Work call to action → open Chat →
+ * send a message (API mocked) →
  * user bubble appears and Send becomes Stop while "streaming".
  * Never hits the real Gemini API.
  */
@@ -18,7 +19,20 @@ test.describe("Chat primary flow", () => {
       });
     });
 
-    await page.goto("/chat");
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", {
+        name: "Building thoughtful interfaces for real product needs.",
+      }),
+    ).toBeVisible();
+
+    await page.getByRole("link", { name: "Explore my work" }).click();
+    await expect(page).toHaveURL(/\/work$/);
+    await expect(
+      page.getByRole("heading", { name: "Work & case studies" }),
+    ).toBeVisible();
+
+    await page.getByRole("link", { name: "Chat", exact: true }).click();
 
     // Empty / first-run state
     await expect(page.getByText(/no messages yet/i)).toBeVisible();

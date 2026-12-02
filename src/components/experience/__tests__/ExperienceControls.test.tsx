@@ -74,16 +74,14 @@ describe("ExperienceControls", () => {
       />,
     );
 
-    const left = screen.getByRole("button", {
-      name: "Rotate workspace left",
-    });
+    const left = screen.getByRole("button", { name: "Rotate left" });
+    expect(left).toHaveTextContent("Rotate left");
     left.focus();
     await user.keyboard("{Enter}");
     expect(onRotateLeft).toHaveBeenCalledOnce();
 
-    const right = screen.getByRole("button", {
-      name: "Rotate workspace right",
-    });
+    const right = screen.getByRole("button", { name: "Rotate right" });
+    expect(right).toHaveTextContent("Rotate right");
     right.focus();
     await user.keyboard(" ");
     expect(onRotateRight).toHaveBeenCalledOnce();
