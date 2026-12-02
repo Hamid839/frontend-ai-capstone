@@ -191,6 +191,11 @@ and ranks records by keyword overlap:
 - Results come only from the records in
   `src/lib/ai/tools/search-portfolio-projects.ts`.
 
+The system prompt instructs Gemini to ground project claims in its instructions
+and verified tool results, avoid undocumented contributions or outcomes, and
+not claim internet access. This is a prompt-level guardrail, not a guarantee
+that a generative model can never make an inaccurate statement.
+
 The API also applies per-request caps: 64 KiB of request bytes, 20 messages,
 2,000 characters per message, 10,000 combined conversation characters, at most
 512 generated tokens, and a 30-second route duration. These caps limit an
@@ -198,6 +203,10 @@ individual request; they are **not** a guaranteed per-IP or distributed
 request-frequency quota. The chat UI prevents submissions that exceed the
 message or combined-text limits and advises refreshing to start a new
 conversation; conversation history is held in the browser's chat state.
+The tool returns structured project records, but the assistant response itself
+is streamed free text rather than a schema-validated JSON object. The route
+maps provider stream failures to a generic message and has a 30-second
+platform duration cap; a live provider timeout response has not been verified.
 
 ## Technical decisions
 
@@ -242,21 +251,60 @@ build, and the existing Chromium tests on Node 22.22.2.
 
 Verified on 2026-12-02 in the repository worktree:
 
+- Local runtime: Node.js 26.13.1; GitHub Actions pins Node.js 22.22.2.
 - `npx tsc --noEmit`: passed.
-- `npm run test:run`: 10 test files and 51 tests passed.
-- `npm run build`: passed; Next.js compiled successfully and generated 16 static pages.
-- `npm run test:e2e`: passed 5 of 5 Chromium tests.
-- `npm run lint`: failed in the local Windows environment with an `EIO: i/o error, read`
-  while loading the ESLint React plugin. The failure occurred while reading
-  `node_modules`; it was retried and was not a reported source-code lint error.
+- `npm run lint`: passed with no ESLint warnings or errors.
+- `npm run test:run -- --maxWorkers=1 --no-file-parallelism`: 11 test files
+  and 52 tests passed.
+- `npm run build`: passed and generated 16 static routes. Four routes exceeded
+  60 seconds on their first local generation attempt and completed on retry.
+- `npm run test:e2e -- --workers=1`: 5 Chromium tests passed.
+- Coverage: not measured; neither `@vitest/coverage-v8` nor
+  `@vitest/coverage-istanbul` is installed.
+
+A default-parallel Vitest attempt timed out starting four workers after 28
+tests passed; the single-worker rerun passed the full suite. An earlier build
+and lint overlap logged a transient ESLint plugin `EIO` read error; final
+serial lint and build commands passed.
 
 Vitest and Playwright counts are automated software-verification evidence,
 not course evaluation scores. The Playwright chat test mocks `/api/chat`,
 so it does not verify a live Gemini account or provider response.
 
+#### Production Lighthouse and axe evidence (2026-12-02)
+
+Real Lighthouse CLI runs against the production homepage:
+
+| Profile | Performance | Accessibility | Best Practices | SEO |
+| --- | ---: | ---: | ---: | ---: |
+| Mobile | 73 | 100 | 100 | 100 |
+| Desktop | 95 | 100 | 100 | 100 |
+
+axe-core 4.14.0 scanned Home, Work, Chat, and Experience using WCAG 2 A/AA,
+WCAG 2.1 A/AA, and best-practice rules. Production findings were one moderate
+`landmark-unique` violation on Work and one serious
+`label-content-name-mismatch` violation on the Experience rotation buttons.
+The final built local app reported zero violations on all four pages after
+distinct Work case-study names and removal of the mismatched button
+`aria-label`s. These fixes are not deployed yet. Color contrast was marked
+incomplete on Home and Experience in both scans, and `aria-prohibited-attr`
+was incomplete on Experience, so manual contrast and attribute review remain
+pending; the Lighthouse score is not a WCAG conformance claim.
+
+The audit evidence and findings are summarized in
+[`docs/SHIP-IT-CAPSTONE.md`](docs/SHIP-IT-CAPSTONE.md). The release checklist,
+production smoke-test notes, environment-variable verification, monitoring
+limitations, and rollback procedure are in
+[`docs/DEPLOYMENT_CHECKLIST.md`](docs/DEPLOYMENT_CHECKLIST.md).
+
 Automated checks do not replace manual testing. In particular, verify real
 provider configuration, mobile Safari and other browsers, keyboard/focus
 behavior, reduced motion, WebGL fallback, and hidden-tab pause/resume.
+
+A local 320px browser check found no horizontal overflow on Home, Work, Chat,
+or Experience. With reduced motion enabled, the homepage shader canvas had
+`display: none`. These checks do not replace cross-device or assistive-
+technology testing.
 
 ## V2 Evaluation
 
@@ -356,6 +404,14 @@ environment variables so the new build uses the configuration. Preview and
 production behavior depends on the environment/branch settings configured in
 the Vercel dashboard.
 
+The existing `/health` page is server-rendered HTML that checks an external
+`httpbin.org` fetch; it is not a dedicated machine-readable readiness endpoint
+and does not verify Gemini availability. Vercel settings, production
+environment-variable values/scopes, and the active deployment commit were not
+verified from this repository. Follow
+[`docs/DEPLOYMENT_CHECKLIST.md`](docs/DEPLOYMENT_CHECKLIST.md) for release and
+rollback checks.
+
 ## How AI tools were used
 
 AI assistants were used as development aids for code exploration,
@@ -370,6 +426,8 @@ responsible for decisions, integration, and the resulting code.
 - There is no shared rate-limiting service or guaranteed per-IP request quota.
   Input and output limits reduce per-request exposure but cannot prevent
   repeated public requests or guarantee a maximum bill.
+- No Vitest coverage provider is installed, so a component coverage percentage
+  has not been measured.
 - Chat availability and cost depend on Google's service, model availability,
   and the configured API account.
 - The model can still produce inaccurate answers; the search tool only grounds
@@ -377,5 +435,8 @@ responsible for decisions, integration, and the resulting code.
 - Browser verification is currently configured for Chromium only. Other
   browsers, mobile Safari, real-device shader performance, and some manual
   accessibility checks still need verification.
+- No external error-monitoring or alerting service was verified. Vercel
+  Analytics appears in the application layout, but dashboard activation was
+  not verified.
 - No genuine screenshots or CV PDF are currently included. Add only reviewed
   screenshots or a verified CV asset; do not use placeholders as evidence.

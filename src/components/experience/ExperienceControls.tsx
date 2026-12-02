@@ -41,7 +41,6 @@ export function ExperienceControls({
             type="button"
             onClick={onRotateLeft}
             className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-700 px-4 text-sm font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
-            aria-label="Rotate workspace left"
           >
             Rotate left
           </button>
@@ -49,7 +48,6 @@ export function ExperienceControls({
             type="button"
             onClick={onRotateRight}
             className="inline-flex min-h-11 items-center justify-center rounded-lg border border-slate-700 px-4 text-sm font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400"
-            aria-label="Rotate workspace right"
           >
             Rotate right
           </button>
